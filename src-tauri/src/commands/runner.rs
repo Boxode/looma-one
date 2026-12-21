@@ -49,6 +49,36 @@ pub fn windows_plan(kind: Kind, path: &str) -> Option<Plan> {
     }
 }
 
+/// Error de Windows 740 (ERROR_ELEVATION_REQUIRED): el instalador pide permisos de administrador y no se puede
+/// lanzar directamente desde un proceso normal.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+pub const ERROR_ELEVATION_REQUIRED: i32 = 740;
+
+/// Argumentos como una sola línea, con comillas donde haga falta, para relanzar el instalador elevado.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+pub fn elevated_arg_line(plan: &Plan) -> String {
+    plan.args.iter().map(|a| if a.contains(' ') { format!("\"{a}\"") } else { a.clone() }).collect::<Vec<_>>().join(" ")
+}
+
+/// Relanza el instalador pidiendo permisos de administrador (aviso de Windows, UAC). El programa y los argumentos
+/// viajan en variables de entorno, nunca dentro del texto del comando. Si la persona rechaza el aviso, sale con 1223.
+#[cfg(target_os = "windows")]
+fn run_elevated(plan: &Plan, wait: bool) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+    let script = if wait {
+        "try { $p = Start-Process -FilePath $env:LOOMA_INSTALLER -ArgumentList $env:LOOMA_INSTALLER_ARGS -Verb RunAs -Wait -PassThru; exit $p.ExitCode } catch { exit 1223 }"
+    } else {
+        "try { Start-Process -FilePath $env:LOOMA_INSTALLER -ArgumentList $env:LOOMA_INSTALLER_ARGS -Verb RunAs; exit 0 } catch { exit 1223 }"
+    };
+    let mut cmd = std::process::Command::new("powershell.exe");
+    cmd.args(["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script])
+        .env("LOOMA_INSTALLER", &plan.program)
+        .env("LOOMA_INSTALLER_ARGS", elevated_arg_line(plan))
+        .creation_flags(0x0800_0000);
+    let status = cmd.status().map_err(|e| format!("No se pudo pedir permisos de administrador: {e}"))?;
+    interpret_windows_exit(status.code())
+}
+
 /// Traduce el código de salida de Windows a un resultado.
 pub fn interpret_windows_exit(code: Option<i32>) -> Result<(), String> {
     match code {
@@ -69,7 +99,11 @@ pub fn run_installer_detached(path: &Path, kind: Kind, product: &str) -> Result<
         let _ = product;
         let plan = windows_plan(kind, &path.to_string_lossy()).ok_or("Tipo de instalador no válido para Windows")?;
         // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP: sigue vivo aunque Looma One se cierre.
-        std::process::Command::new(&plan.program).args(&plan.args).creation_flags(0x0000_0208).spawn().map(|_| ()).map_err(|e| format!("No se pudo iniciar el instalador: {e}"))
+        match std::process::Command::new(&plan.program).args(&plan.args).creation_flags(0x0000_0208).spawn() {
+            Ok(_) => Ok(()),
+            Err(e) if e.raw_os_error() == Some(ERROR_ELEVATION_REQUIRED) => run_elevated(&plan, false),
+            Err(e) => Err(format!("No se pudo iniciar el instalador: {e}")),
+        }
     }
     #[cfg(not(target_os = "windows"))]
     {
@@ -81,12 +115,12 @@ pub fn run_installer_detached(path: &Path, kind: Kind, product: &str) -> Result<
 pub fn run_installer(path: &Path, kind: Kind, _product: &str) -> Result<(), String> {
     use std::os::windows::process::CommandExt;
     let plan = windows_plan(kind, &path.to_string_lossy()).ok_or("Tipo de instalador no válido para Windows")?;
-    let status = std::process::Command::new(&plan.program)
-        .args(&plan.args)
-        .creation_flags(0x0800_0000)
-        .status()
-        .map_err(|e| format!("No se pudo iniciar el instalador: {e}"))?;
-    interpret_windows_exit(status.code())
+    match std::process::Command::new(&plan.program).args(&plan.args).creation_flags(0x0800_0000).status() {
+        Ok(status) => interpret_windows_exit(status.code()),
+        // El instalador pide administrador (por ejemplo, instalación para todo el equipo): se relanza con el aviso de Windows.
+        Err(e) if e.raw_os_error() == Some(ERROR_ELEVATION_REQUIRED) => run_elevated(&plan, true),
+        Err(e) => Err(format!("No se pudo iniciar el instalador: {e}")),
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -159,6 +193,14 @@ pub fn run_installer(path: &Path, kind: Kind, product: &str) -> Result<(), Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn quotes_the_elevated_arguments_with_spaces() {
+        let msi = windows_plan(Kind::Msi, "C:\\Users\\Ana Pérez\\x.msi").unwrap();
+        assert_eq!(elevated_arg_line(&msi), "/i \"C:\\Users\\Ana Pérez\\x.msi\" /qn /norestart");
+        let exe = windows_plan(Kind::Exe, "C:\\x.exe").unwrap();
+        assert_eq!(elevated_arg_line(&exe), "/S");
+    }
 
     #[test]
     fn detects_the_installer_kind() {
