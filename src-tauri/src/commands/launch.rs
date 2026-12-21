@@ -26,9 +26,11 @@ pub fn exe_from_display_icon(value: &str) -> Option<PathBuf> {
             v = path;
         }
     }
-    let p = PathBuf::from(v.trim());
-    let name = p.file_name()?.to_str()?;
-    (is_exe(name) && !is_uninstaller(name)).then_some(p)
+    let v = v.trim();
+    // El valor viene del registro de Windows: se separa por \ y por /, también al ejecutar los tests en Linux o macOS,
+    // donde `Path::file_name` no trata la barra invertida como separador.
+    let name = v.rsplit(['\\', '/']).next().filter(|n| !n.is_empty())?;
+    (is_exe(name) && !is_uninstaller(name)).then(|| PathBuf::from(v))
 }
 
 /// De los archivos de una carpeta de instalación, el ejecutable principal: `<Producto>.exe`, `<producto-con-guiones>.exe`
@@ -45,6 +47,7 @@ pub fn pick_main_exe(names: &[String], product: &str) -> Option<String> {
         .map(|n| (*n).clone())
 }
 
+#[cfg(target_os = "windows")]
 fn find_exe_in_dir(dir: &Path, product: &str) -> Option<PathBuf> {
     let names: Vec<String> = std::fs::read_dir(dir).ok()?.flatten().filter(|e| e.path().is_file()).filter_map(|e| e.file_name().into_string().ok()).collect();
     pick_main_exe(&names, product).map(|n| dir.join(n))
