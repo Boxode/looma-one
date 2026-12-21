@@ -42,7 +42,7 @@ jobs:
       version: ${{ steps.meta.outputs.version }}
       stable: ${{ steps.meta.outputs.stable }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: meta
         shell: bash
         run: |
@@ -132,7 +132,7 @@ jobs:
             rust_targets: ''
     runs-on: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Linux dependencies (WebKitGTK, etc.)
         if: runner.os == 'Linux'
@@ -216,7 +216,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Linux dependencies (WebKitGTK, etc.)
         if: runner.os == 'Linux'
@@ -305,7 +305,7 @@ jobs:
     needs: [prepare, build, portable]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v4
