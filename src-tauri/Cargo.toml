@@ -1,6 +1,6 @@
 [package]
 name = "looma-one"
-version = "0.1.0"
+version = "0.1.1"
 description = "Looma One Desktop"
 authors = ["Looma"]
 license = "Apache-2.0"
