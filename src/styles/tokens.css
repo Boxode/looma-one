@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Looma Docs — Swiss Architectural Design Tokens (Single Source of Truth)
+   Sincronizado con el lenguaje visual de Looma One (looma-one-website):
+   - Geometría afilada (0px a 3px máximo; sin burbujas ni tarjetas redondeadas)
+   - Superficies obsidiana (#05060A) + polaridad Papel de Archivo (#F2EFE9)
+   - Luz emitida (#2F6BFF -> #22D3EE) y estrella AI Star (#FFF4E0)
+   - Filetes estructurales estrictos de 1px
+   ========================================================================== */
+
+:root {
+  /* Core Void & Instrument Surfaces (Obsidiana por defecto) */
+  --looma-bg: #05060a;
+  --looma-bg-desk: #07080b;
+  --looma-chrome: #0a0c12;
+  --looma-rail: #0b0e14;
+  --looma-surface: #0e1118;
+  --looma-surface-elevated: #141824;
+  --looma-surface-hover: rgba(255, 255, 255, 0.055);
+  --looma-surface-active: rgba(34, 211, 238, 0.12);
+
+  /* Ink & Typography */
+  --looma-text: #edeff5;
+  --looma-muted-strong: #b4bacb;
+  --looma-muted: #8a90a2;
+
+  /* Looma Docs Light Signature */
+  --looma-docs-start: #2f6bff;
+  --looma-docs-end: #22d3ee;
+  --looma-docs-glow: rgba(47, 107, 255, 0.32);
+  --looma-accent: #22d3ee;
+  --looma-accent-soft: rgba(34, 211, 238, 0.12);
+  --looma-accent-border: rgba(34, 211, 238, 0.35);
+
+  /* Suite Companion Signals */
+  --looma-emerald: #10b981;
+  --looma-amber: #f97316;
+  --looma-rose: #f43f5e;
+
+  /* Central AI Star (Tactile Primary Keycap) */
+  --looma-star: #fff4e0;
+  --looma-star-ink: #05060a;
+  --looma-star-soft: rgba(255, 244, 224, 0.1);
+  --looma-star-border: rgba(255, 244, 224, 0.34);
+  --looma-star-shadow: rgba(255, 244, 224, 0.28);
+
+  /* 1px Architectural Hairlines */
+  --looma-hairline: rgba(237, 239, 245, 0.11);
+  --looma-hairline-strong: rgba(237, 239, 245, 0.22);
+  --looma-hairline-star: rgba(255, 244, 224, 0.28);
+  --looma-grid-line: rgba(237, 239, 245, 0.055);
+
+  /* Sharp Geometry Scale (Zero Rounded-Bubble Policy) */
+  --looma-radius-none: 0px;
+  --looma-radius-hair: 2px;
+  --looma-radius-key: 3px;
+
+  /* Typography Stack */
+  --looma-font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --looma-font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --looma-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Motion Curves (Precision mechanical, never bouncy) */
+  --looma-ease-cosmic: cubic-bezier(0.16, 1, 0.3, 1);
+  --looma-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --looma-duration-snap: 120ms;
+  --looma-duration-fast: 200ms;
+  --looma-duration-fluid: 320ms;
+
+  /* Legacy alias variables (mantener compatibilidad durante Fases 2–5) */
+  --looma-void: var(--looma-bg);
+  --looma-void-elevated: var(--looma-chrome);
+  --looma-hairline-bright: var(--looma-hairline-strong);
+}
+
+/* ==========================================================================
+   POLARIDAD 2: ESTELAR ("ivory") — Firma Editorial Clara de Looma
+   Marfil Estelar (#F6F2EA) + Tinta Azul Noche (#11162B) + Luz Zafiro (#2F6BFF)
+   ========================================================================== */
+[data-looma-theme="ivory"] {
+  --looma-bg: #efe9de;
+  --looma-bg-desk: #ece7dd;
+  --looma-chrome: #f6f2ea;
+  --looma-rail: #f3eee5;
+  --looma-surface: #faf8f4;
+  --looma-surface-elevated: #ffffff;
+  --looma-surface-hover: rgba(17, 22, 43, 0.055);
+  --looma-surface-active: rgba(47, 107, 255, 0.1);
+
+  --looma-text: #11162b;
+  --looma-muted-strong: #363e59;
+  --looma-muted: #66708c;
+
+  --looma-accent: #2f6bff;
+  --looma-accent-soft: rgba(47, 107, 255, 0.09);
+  --looma-accent-border: rgba(47, 107, 255, 0.36);
+
+  /* Tecla primaria AI Star invertida: Obsidiana Azul Noche + Tinta Estelar #FFF4E0 */
+  --looma-star: #11162b;
+  --looma-star-ink: #fff4e0;
+  --looma-star-soft: rgba(17, 22, 43, 0.07);
+  --looma-star-border: rgba(17, 22, 43, 0.28);
+  --looma-star-shadow: rgba(176, 142, 92, 0.42);
+
+  --looma-hairline: rgba(17, 22, 43, 0.11);
+  --looma-hairline-strong: rgba(17, 22, 43, 0.22);
+  --looma-hairline-star: rgba(176, 142, 92, 0.38);
+  --looma-grid-line: rgba(17, 22, 43, 0.055);
+}
+
+/* ==========================================================================
+   POLARIDAD 3: PIZARRA TÉCNICA ("graphite") — Contraste Intermedio Técnico
+   ========================================================================== */
+[data-looma-theme="graphite"] {
+  --looma-bg: #14171f;
+  --looma-bg-desk: #191d27;
+  --looma-chrome: #1b1f29;
+  --looma-rail: #1e222e;
+  --looma-surface: #232836;
+  --looma-surface-elevated: #2a3040;
+  --looma-surface-hover: rgba(237, 239, 245, 0.07);
+  --looma-surface-active: rgba(34, 211, 238, 0.14);
+
+  --looma-text: #edeff5;
+  --looma-muted-strong: #c2c8d6;
+  --looma-muted: #8f97aa;
+
+  --looma-accent: #22d3ee;
+  --looma-accent-soft: rgba(34, 211, 238, 0.14);
+  --looma-accent-border: rgba(34, 211, 238, 0.38);
+
+  --looma-hairline: rgba(237, 239, 245, 0.13);
+  --looma-hairline-strong: rgba(237, 239, 245, 0.24);
+  --looma-grid-line: rgba(237, 239, 245, 0.06);
+}
+
+/* ==========================================================================
+   POLARIDAD 4: CONSTELACIÓN ("luminous") — Azul Zafiro Cósmico / Blueprint Looma
+   Inspirado en el universo estelar de looma-one-website:
+   Azul Noche Profundo (#061124 / #0B1D3B) + Luz Cian-Zafiro (#38BDF8) + Hoja Blanca
+   ========================================================================== */
+[data-looma-theme="luminous"] {
+  --looma-bg: #061124;
+  --looma-bg-desk: #08152c;
+  --looma-chrome: #071429;
+  --looma-rail: #091833;
+  --looma-surface: #0c1f40;
+  --looma-surface-elevated: #112a54;
+  --looma-surface-hover: rgba(125, 211, 252, 0.1);
+  --looma-surface-active: rgba(56, 189, 248, 0.18);
+
+  --looma-text: #ebf4ff;
+  --looma-muted-strong: #b8d4f4;
+  --looma-muted: #7da2cc;
+
+  --looma-accent: #38bdf8;
+  --looma-accent-soft: rgba(56, 189, 248, 0.16);
+  --looma-accent-border: rgba(56, 189, 248, 0.45);
+
+  --looma-star: #fff4e0;
+  --looma-star-ink: #061124;
+  --looma-star-soft: rgba(255, 244, 224, 0.12);
+  --looma-star-border: rgba(255, 244, 224, 0.38);
+  --looma-star-shadow: rgba(56, 189, 248, 0.36);
+
+  --looma-hairline: rgba(125, 211, 252, 0.15);
+  --looma-hairline-strong: rgba(125, 211, 252, 0.28);
+  --looma-hairline-star: rgba(255, 244, 224, 0.32);
+  --looma-grid-line: rgba(56, 189, 248, 0.09);
+}

@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- Back bottom-left card gradient -->
+    <linearGradient id="backSheetGrad" x1="235" y1="220" x2="710" y2="859" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A8173B" />
+      <stop offset="48%" stop-color="#941434" />
+      <stop offset="82%" stop-color="#7E142B" />
+      <stop offset="100%" stop-color="#6B181A" />
+    </linearGradient>
+
+    <!-- Soft drop shadow cast by main document onto back sheet -->
+    <filter id="docDropShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="-8" dy="14" stdDeviation="14" flood-color="#4A0716" flood-opacity="0.55" />
+    </filter>
+
+    <!-- Soft drop shadow under dog-ear fold -->
+    <filter id="foldShadowFilter" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="-4" dy="10" stdDeviation="10" flood-color="#7B0B24" flood-opacity="0.5" />
+    </filter>
+
+    <!-- Soft drop shadow under the L-ribbon -->
+    <filter id="lDropShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#6E0921" flood-opacity="0.48" />
+    </filter>
+
+    <!-- Main document base gradient -->
+    <linearGradient id="docGrad" x1="480" y1="164" x2="560" y2="804" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DC1C47" />
+      <stop offset="52%" stop-color="#DF1E4A" />
+      <stop offset="100%" stop-color="#CA1941" />
+    </linearGradient>
+
+    <!-- Dog-ear fold gradient -->
+    <linearGradient id="foldGrad" x1="635" y1="315" x2="755" y2="215" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFA0B4" />
+      <stop offset="55%" stop-color="#FD8DA1" />
+      <stop offset="100%" stop-color="#F97A92" />
+    </linearGradient>
+
+    <!-- L-ribbon bottom-left bright coral-pink base -->
+    <linearGradient id="lCornerGrad" x1="296" y1="610" x2="495" y2="748" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7F99" />
+      <stop offset="45%" stop-color="#FA5B78" />
+      <stop offset="100%" stop-color="#E63659" />
+    </linearGradient>
+
+    <!-- L-ribbon vertical arm (top bright coral-pink -> bottom deep ruby) -->
+    <linearGradient id="lVertGrad" x1="350" y1="330" x2="365" y2="624" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7792" />
+      <stop offset="28%" stop-color="#F35271" />
+      <stop offset="68%" stop-color="#D42248" />
+      <stop offset="92%" stop-color="#B01539" />
+      <stop offset="100%" stop-color="#961233" />
+    </linearGradient>
+
+    <!-- Subtle inner-bottom shadow on vertical arm's curve -->
+    <linearGradient id="lVertBottomShade" x1="358" y1="572" x2="358" y2="624" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8A0E2D" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#780B26" stop-opacity="0.62" />
+    </linearGradient>
+
+    <!-- L-ribbon horizontal arm (left deep ruby -> right luminous coral-pink) -->
+    <linearGradient id="lHorizGrad" x1="419" y1="686" x2="648" y2="686" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A1234" />
+      <stop offset="20%" stop-color="#BD1B40" />
+      <stop offset="55%" stop-color="#E4375A" />
+      <stop offset="84%" stop-color="#FA6480" />
+      <stop offset="100%" stop-color="#FF7A94" />
+    </linearGradient>
+
+    <!-- Overlap shadow crescent along left curve of horizontal arm -->
+    <linearGradient id="lHorizOverlapShade" x1="419" y1="686" x2="495" y2="695" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#790B27" stop-opacity="0.68" />
+      <stop offset="65%" stop-color="#8F1030" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#B5173B" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Clip paths -->
+    <clipPath id="backClip">
+      <rect x="235" y="220" width="492" height="639" rx="48" ry="48" />
+    </clipPath>
+
+    <clipPath id="docClip">
+      <path d="M 344,164 H 635 L 789,318 V 756 A 48,48 0 0 1 741,804 H 344 A 48,48 0 0 1 296,756 V 212 A 48,48 0 0 1 344,164 Z" />
+    </clipPath>
+  </defs>
+
+  <g transform="translate(-118.22 -117.86) scale(0.7309)">
+  <!-- 1. Back bottom-left rounded sheet -->
+  <rect x="235" y="220" width="492" height="639" rx="48" ry="48" fill="url(#backSheetGrad)" />
+
+  <!-- 2. Main document page (with soft shadow onto back sheet) -->
+  <g clip-path="url(#backClip)">
+    <path
+      d="M 344,164 H 635 L 789,318 V 756 A 48,48 0 0 1 741,804 H 344 A 48,48 0 0 1 296,756 V 212 A 48,48 0 0 1 344,164 Z"
+      fill="#7A0B24"
+      filter="url(#docDropShadow)"
+    />
+  </g>
+
+  <path
+    d="M 344,164 H 635 L 789,318 V 756 A 48,48 0 0 1 741,804 H 344 A 48,48 0 0 1 296,756 V 212 A 48,48 0 0 1 344,164 Z"
+    fill="url(#docGrad)"
+  />
+
+  <!-- 3. All elements inside the main document -->
+  <g clip-path="url(#docClip)">
+    <!-- 3a. Soft drop shadow beneath the stylized L-ribbon -->
+    <g filter="url(#lDropShadow)">
+      <!-- Lower-left bright coral-pink corner base -->
+      <path
+        d="M 296,524 H 419 V 648 A 100,100 0 0 0 519,748 H 419 A 123,123 0 0 1 296,625 Z"
+        fill="url(#lCornerGrad)"
+      />
+
+      <!-- Horizontal arm -->
+      <path
+        d="M 419,624 H 543 A 105,105 0 0 1 648,729 V 732 A 16,16 0 0 1 632,748 H 519 A 100,100 0 0 1 419,648 Z"
+        fill="url(#lHorizGrad)"
+      />
+
+      <!-- Overlap shadow band along left curve of horizontal arm -->
+      <path
+        d="M 419,624 H 442 V 648 A 100,100 0 0 0 542,748 H 519 A 100,100 0 0 1 419,648 Z"
+        fill="url(#lHorizOverlapShade)"
+      />
+
+      <!-- Vertical arm -->
+      <path
+        d="M 296,348 A 18,18 0 0 1 314,330 H 316 A 103,103 0 0 1 419,433 V 624 H 396 A 100,100 0 0 1 296,524 Z"
+        fill="url(#lVertGrad)"
+      />
+
+      <!-- Subtle inner shadow along bottom curve of vertical arm -->
+      <path
+        d="M 296,524 A 100,100 0 0 0 396,624 H 419 V 598 H 396 C 346,598 310,566 296,524 Z"
+        fill="url(#lVertBottomShade)"
+      />
+    </g>
+
+    <!-- 3b. Two pastel rose-white text bars -->
+    <rect x="512" y="388" width="194" height="20" rx="10" fill="#FFE2E4" />
+    <rect x="512" y="440" width="132" height="20" rx="10" fill="#FFE2E4" />
+
+    <!-- 3c. Validation circular seal -->
+    <circle cx="685" cy="512" r="21" fill="#FFE2E4" />
+
+    <!-- 3d. Handwritten signature wave -->
+    <path
+      d="M 519,574 C 538,536 566,506 581,510 C 594,514 576,568 589,570 C 602,572 616,544 629,547 C 640,550 644,566 664,565 C 679,564 691,559 699,557"
+      stroke="#FFE2E4"
+      stroke-width="17"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      fill="none"
+    />
+
+    <!-- 3e. Dog-ear fold with soft drop shadow -->
+    <path
+      d="M 635,164 L 789,318 H 683 A 48,48 0 0 1 635,270 Z"
+      fill="url(#foldGrad)"
+      filter="url(#foldShadowFilter)"
+    />
+  </g>
+  </g>
+</svg>

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- Tilted back slide gradient -->
+    <linearGradient id="tiltedSlideGrad" x1="420" y1="205" x2="715" y2="155" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F68532" />
+      <stop offset="100%" stop-color="#FA9842" />
+    </linearGradient>
+
+    <!-- Offset back sheet gradient -->
+    <linearGradient id="backSheetGrad" x1="235" y1="252" x2="710" y2="859" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8903D" />
+      <stop offset="48%" stop-color="#F07020" />
+      <stop offset="100%" stop-color="#DE520F" />
+    </linearGradient>
+
+    <filter id="docDropShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="-8" dy="14" stdDeviation="14" flood-color="#7A2104" flood-opacity="0.52" />
+    </filter>
+
+    <filter id="lDropShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#7E2204" flood-opacity="0.48" />
+    </filter>
+
+    <!-- Main front slide gradient -->
+    <linearGradient id="frontSlideGrad" x1="480" y1="198" x2="560" y2="804" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E4530F" />
+      <stop offset="55%" stop-color="#DE4C0E" />
+      <stop offset="100%" stop-color="#CC410E" />
+    </linearGradient>
+
+    <!-- L-ribbon gradients -->
+    <linearGradient id="lCornerGrad" x1="296" y1="610" x2="495" y2="748" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFC484" />
+      <stop offset="48%" stop-color="#FA9F52" />
+      <stop offset="100%" stop-color="#E67325" />
+    </linearGradient>
+
+    <linearGradient id="lVertGrad" x1="350" y1="330" x2="365" y2="624" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFC382" />
+      <stop offset="28%" stop-color="#F69B4F" />
+      <stop offset="68%" stop-color="#D4571C" />
+      <stop offset="92%" stop-color="#B03A0E" />
+      <stop offset="100%" stop-color="#9A2E0A" />
+    </linearGradient>
+
+    <linearGradient id="lVertBottomShade" x1="358" y1="572" x2="358" y2="624" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B2608" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#781F06" stop-opacity="0.62" />
+    </linearGradient>
+
+    <linearGradient id="lHorizGrad" x1="419" y1="686" x2="648" y2="686" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9B2F0B" />
+      <stop offset="22%" stop-color="#C04513" />
+      <stop offset="56%" stop-color="#E66F24" />
+      <stop offset="85%" stop-color="#FA9C4F" />
+      <stop offset="100%" stop-color="#FFBB76" />
+    </linearGradient>
+
+    <linearGradient id="lHorizOverlapShade" x1="419" y1="686" x2="495" y2="695" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7B2006" stop-opacity="0.68" />
+      <stop offset="65%" stop-color="#962C0A" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#BC4212" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Pie chart gradients -->
+    <linearGradient id="pieMainGrad" x1="485" y1="395" x2="595" y2="515" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFEDE3" />
+      <stop offset="100%" stop-color="#FDE0D2" />
+    </linearGradient>
+
+    <linearGradient id="pieWedgeGrad" x1="560" y1="370" x2="625" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF7F2" />
+      <stop offset="100%" stop-color="#FFE8DC" />
+    </linearGradient>
+
+    <clipPath id="backClip">
+      <rect x="235" y="252" width="492" height="607" rx="48" ry="48" />
+    </clipPath>
+
+    <clipPath id="slideClip">
+      <rect x="296" y="198" width="493" height="606" rx="48" ry="48" />
+    </clipPath>
+  </defs>
+
+  <g transform="translate(-111.62 -105.00) scale(0.7180)">
+    <!-- 1. Tilted back slide peeking above top-right edge -->
+    <path d="M 380,206 L 670,150 A 44,44 0 0 1 721,185 L 728,220 L 380,220 Z" fill="url(#tiltedSlideGrad)" />
+
+    <!-- 2. Offset back rounded sheet (left & bottom) -->
+    <rect x="235" y="252" width="492" height="607" rx="48" ry="48" fill="url(#backSheetGrad)" />
+
+    <!-- 3. Soft shadow cast by front slide onto back sheet -->
+    <g clip-path="url(#backClip)">
+      <rect x="296" y="198" width="493" height="606" rx="48" ry="48" fill="#8C2606" filter="url(#docDropShadow)" />
+    </g>
+
+    <!-- 4. Main front presentation slide -->
+    <rect x="296" y="198" width="493" height="606" rx="48" ry="48" fill="url(#frontSlideGrad)" />
+
+    <!-- 5. Inside elements clipped cleanly to front slide -->
+    <g clip-path="url(#slideClip)">
+      <!-- Floating stylized L-ribbon -->
+      <g filter="url(#lDropShadow)">
+        <path
+          d="M 296,524 H 419 V 648 A 100,100 0 0 0 519,748 H 419 A 123,123 0 0 1 296,625 Z"
+          fill="url(#lCornerGrad)"
+        />
+        <path
+          d="M 419,624 H 543 A 105,105 0 0 1 648,729 V 732 A 16,16 0 0 1 632,748 H 519 A 100,100 0 0 1 419,648 Z"
+          fill="url(#lHorizGrad)"
+        />
+        <path
+          d="M 419,624 H 442 V 648 A 100,100 0 0 0 542,748 H 519 A 100,100 0 0 1 419,648 Z"
+          fill="url(#lHorizOverlapShade)"
+        />
+        <path
+          d="M 296,348 A 18,18 0 0 1 314,330 H 316 A 103,103 0 0 1 419,433 V 624 H 396 A 100,100 0 0 1 296,524 Z"
+          fill="url(#lVertGrad)"
+        />
+        <path
+          d="M 296,524 A 100,100 0 0 0 396,624 H 419 V 598 H 396 C 346,598 310,566 296,524 Z"
+          fill="url(#lVertBottomShade)"
+        />
+      </g>
+
+      <!-- Pie chart: 3/4 circle + detached top-right quarter wedge -->
+      <path d="M 544,452 L 544,380 A 72,72 0 1 0 616,452 Z" fill="url(#pieMainGrad)" />
+      <path d="M 559,437 L 559,365 A 72,72 0 0 1 631,437 Z" fill="url(#pieWedgeGrad)" />
+
+      <!-- Three short horizontal pill bars -->
+      <rect x="658" y="389" width="72" height="20" rx="10" fill="#FFEADF" />
+      <rect x="658" y="441" width="72" height="20" rx="10" fill="#FFEADF" />
+      <rect x="658" y="492" width="72" height="20" rx="10" fill="#FFEADF" />
+    </g>
+  </g>
+</svg>

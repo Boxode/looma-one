@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- Offset back bottom-left card gradient -->
+    <linearGradient id="backSheetGrad" x1="235" y1="252" x2="710" y2="858" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#105A3B" />
+      <stop offset="52%" stop-color="#0D4B30" />
+      <stop offset="100%" stop-color="#093A24" />
+    </linearGradient>
+
+    <filter id="docDropShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="-8" dy="14" stdDeviation="14" flood-color="#042416" flood-opacity="0.58" />
+    </filter>
+
+    <filter id="lDropShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#043320" flood-opacity="0.48" />
+    </filter>
+
+    <!-- Main front card gradient -->
+    <linearGradient id="frontCardGrad" x1="480" y1="198" x2="560" y2="804" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#15B283" />
+      <stop offset="52%" stop-color="#11A47A" />
+      <stop offset="100%" stop-color="#0D9470" />
+    </linearGradient>
+
+    <!-- L-ribbon gradients -->
+    <linearGradient id="lCornerGrad" x1="296" y1="610" x2="495" y2="748" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#76EAB8" />
+      <stop offset="48%" stop-color="#4ED89C" />
+      <stop offset="100%" stop-color="#22B176" />
+    </linearGradient>
+
+    <linearGradient id="lVertGrad" x1="350" y1="330" x2="365" y2="624" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#77EBB9" />
+      <stop offset="28%" stop-color="#4BD49B" />
+      <stop offset="68%" stop-color="#1C976F" />
+      <stop offset="92%" stop-color="#0E6C4E" />
+      <stop offset="100%" stop-color="#0A583F" />
+    </linearGradient>
+
+    <linearGradient id="lVertBottomShade" x1="358" y1="572" x2="358" y2="624" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#084B35" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#053B29" stop-opacity="0.62" />
+    </linearGradient>
+
+    <linearGradient id="lHorizGrad" x1="419" y1="686" x2="648" y2="686" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B5D42" />
+      <stop offset="22%" stop-color="#15845E" />
+      <stop offset="56%" stop-color="#2DB47D" />
+      <stop offset="85%" stop-color="#52D99D" />
+      <stop offset="100%" stop-color="#6EE8B3" />
+    </linearGradient>
+
+    <linearGradient id="lHorizOverlapShade" x1="419" y1="686" x2="495" y2="695" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#063F2C" stop-opacity="0.68" />
+      <stop offset="65%" stop-color="#0B563D" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#147C59" stop-opacity="0" />
+    </linearGradient>
+
+    <clipPath id="backClip">
+      <rect x="235" y="252" width="492" height="606" rx="48" ry="48" />
+    </clipPath>
+
+    <clipPath id="cardClip">
+      <rect x="296" y="198" width="492" height="606" rx="48" ry="48" />
+    </clipPath>
+
+    <clipPath id="gridClip">
+      <rect x="361" y="268" width="364" height="424" rx="28" ry="28" />
+    </clipPath>
+  </defs>
+
+  <g transform="translate(-137.70 -150.40) scale(0.7697)">
+    <!-- 1. Offset back bottom-left card -->
+    <rect x="235" y="252" width="492" height="606" rx="48" ry="48" fill="url(#backSheetGrad)" />
+
+    <!-- 2. Soft shadow cast by front card onto back sheet -->
+    <g clip-path="url(#backClip)">
+      <rect x="296" y="198" width="492" height="606" rx="48" ry="48" fill="#052B1B" filter="url(#docDropShadow)" />
+    </g>
+
+    <!-- 3. Main front emerald card -->
+    <rect x="296" y="198" width="492" height="606" rx="48" ry="48" fill="url(#frontCardGrad)" />
+
+    <!-- 4. Inside elements clipped cleanly to front card -->
+    <g clip-path="url(#cardClip)">
+      <!-- Clean 3-column x 3-row spreadsheet grid with solid top header bar -->
+      <g clip-path="url(#gridClip)">
+        <!-- Top header bar -->
+        <rect x="361" y="268" width="364" height="71" fill="#E5FAF1" />
+        <!-- Horizontal grid dividers -->
+        <rect x="361" y="448" width="364" height="10" fill="#D8F7E8" />
+        <rect x="361" y="567" width="364" height="10" fill="#D8F7E8" />
+        <!-- Vertical grid dividers -->
+        <rect x="497" y="335" width="10" height="357" fill="#D8F7E8" />
+        <rect x="608" y="335" width="10" height="357" fill="#D8F7E8" />
+        <!-- Outer rounded table border -->
+        <rect x="366" y="273" width="354" height="414" rx="23" ry="23" stroke="#D8F7E8" stroke-width="10" fill="none" />
+      </g>
+
+      <!-- Floating stylized L-ribbon -->
+      <g filter="url(#lDropShadow)">
+        <path
+          d="M 296,524 H 419 V 648 A 100,100 0 0 0 519,748 H 419 A 123,123 0 0 1 296,625 Z"
+          fill="url(#lCornerGrad)"
+        />
+        <path
+          d="M 419,624 H 543 A 105,105 0 0 1 648,729 V 732 A 16,16 0 0 1 632,748 H 519 A 100,100 0 0 1 419,648 Z"
+          fill="url(#lHorizGrad)"
+        />
+        <path
+          d="M 419,624 H 442 V 648 A 100,100 0 0 0 542,748 H 519 A 100,100 0 0 1 419,648 Z"
+          fill="url(#lHorizOverlapShade)"
+        />
+        <path
+          d="M 296,348 A 18,18 0 0 1 314,330 H 316 A 103,103 0 0 1 419,433 V 624 H 396 A 100,100 0 0 1 296,524 Z"
+          fill="url(#lVertGrad)"
+        />
+        <path
+          d="M 296,524 A 100,100 0 0 0 396,624 H 419 V 598 H 396 C 346,598 310,566 296,524 Z"
+          fill="url(#lVertBottomShade)"
+        />
+      </g>
+    </g>
+  </g>
+</svg>
