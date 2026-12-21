@@ -29,6 +29,7 @@ const PORT_TRIES: u16 = 20;
 const ENGINE_RELEASES_API: &str = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=30";
 const ENGINE_DOWNLOAD_PREFIX: &str = "https://github.com/ggml-org/llama.cpp/releases/download/";
 const MAX_ENGINE_ARCHIVE_BYTES: u64 = 250 * 1024 * 1024;
+#[cfg(windows)]
 const MAX_ENGINE_ENTRY_BYTES: u64 = 400 * 1024 * 1024;
 const MAX_MODEL_BYTES: u64 = 120 * 1024 * 1024 * 1024;
 const GIB: f64 = 1024.0 * 1024.0 * 1024.0;
