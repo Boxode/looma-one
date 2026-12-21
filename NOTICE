@@ -1,0 +1,14 @@
+Looma One
+Copyright 2026 Looma and the Looma One contributors
+
+This product includes software developed by Looma (https://getlooma.one) and its contributors.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components keep their own licenses. The bundled fonts and main libraries are listed,
+with their authors and licenses, in ATTRIBUTION.md. The full set of dependencies is declared in
+package.json and src-tauri/Cargo.toml.
+
+The names and logos "Looma", "Looma One", "Looma Docs", "Looma Sheets", "Looma Slides" and
+"Looma PDF" are trademarks of Looma and are NOT covered by the Apache License 2.0 (section 6).
+See TRADEMARKS.md for what is and is not allowed.
