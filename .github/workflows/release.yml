@@ -1,0 +1,369 @@
+name: Build and release
+
+# - Tests run before building (ci.yml): if they fail, nothing is published.
+# - Every push to main/master builds Windows, macOS (universal: Apple Silicon and Intel) and Linux.
+# - If the version in src-tauri/tauri.conf.json has no v<version> tag yet, that build is a STABLE release:
+#   the tag is created automatically and the website is notified so it can update its downloads (notify-site).
+#   So publishing a release is just bumping the version (tauri.conf.json, package.json, Cargo.toml) and pushing.
+# - Otherwise it publishes a test pre-release called "build-N" on the Releases tab.
+# - Pushing a v* tag by hand still works and publishes a stable release too.
+# - It can also be launched manually from the Actions tab.
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - '.gitignore'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Quality gate: if anything fails here, NOTHING is built or published.
+  tests:
+    name: "1 · Tests and security (must pass before building)"
+    uses: ./.github/workflows/ci.yml
+
+  prepare:
+    name: "2 · Prepare release"
+    needs: tests
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      name: ${{ steps.meta.outputs.name }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      version: ${{ steps.meta.outputs.version }}
+      stable: ${{ steps.meta.outputs.stable }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          PKG=$(node -p "require('./package.json').version")
+          CARGO=$(sed -n 's/^version = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -n 1)
+          STABLE=false
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            if [[ "${GITHUB_REF_NAME}" != "v${VERSION}" ]]; then
+              echo "::error::La etiqueta ${GITHUB_REF_NAME} no coincide con la versión de la app (v${VERSION} en tauri.conf.json, package.json y Cargo.toml). Súbela y vuelve a etiquetar."
+              exit 1
+            fi
+            # The tag must be exactly v<version in tauri.conf.json>: the installers are named
+            # with that version and the website links to them using the tag.
+            if [[ "$GITHUB_REF_NAME" != "v${VERSION}" ]]; then
+              echo "::error::Tag ${GITHUB_REF_NAME} does not match version ${VERSION} in src-tauri/tauri.conf.json (it should be v${VERSION}). Update the version (tauri.conf.json, package.json and Cargo.toml) or fix the tag."
+              exit 1
+            fi
+            STABLE=true
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF" == refs/heads/master ]] \
+               && ! git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" >/dev/null 2>&1; then
+            # A version that has never been released: publish it as stable and create its tag.
+            STABLE=true
+            TAG="v${VERSION}"
+          fi
+          if [[ "$STABLE" == "true" ]]; then
+            # The three files must agree, otherwise the installers and the tag would disagree.
+            if [[ "$PKG" != "$VERSION" || "$CARGO" != "$VERSION" ]]; then
+              echo "::error::Versions do not agree: tauri.conf.json=${VERSION}, package.json=${PKG}, Cargo.toml=${CARGO}. Make them identical before releasing."
+              exit 1
+            fi
+            echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+            echo "name=Looma One ${TAG}" >> "$GITHUB_OUTPUT"
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=build-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+            echo "name=Looma One · build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})" >> "$GITHUB_OUTPUT"
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "stable=${STABLE}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+  # The three builds run in parallel. If each one created the release (and its tag) itself, they would race and
+  # the losers would fail with "Published releases must have a valid tag". So it is created ONCE, here.
+  release:
+    name: "2b · Create the release"
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the release if it does not exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          RELEASE_NAME: ${{ needs.prepare.outputs.name }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+        run: |
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."
+            exit 0
+          fi
+          FLAGS=()
+          [[ "$PRERELEASE" == "true" ]] && FLAGS+=(--prerelease)
+          gh release create "$TAG" --repo "$REPO" --target "$GITHUB_SHA" --title "$RELEASE_NAME" \
+            --notes "Building the installers… the release notes are added when every file is uploaded." "${FLAGS[@]}"
+
+  build:
+    name: "3 · Build · ${{ matrix.label }}"
+    needs: [prepare, tests, release]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows (x64)
+            platform: windows-latest
+            args: ''
+            rust_targets: ''
+          # A single "universal" .dmg (Apple Silicon + Intel): the website offers one macOS button.
+          - label: macOS (universal · Apple Silicon and Intel)
+            platform: macos-latest
+            args: --target universal-apple-darwin
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - label: Linux (x64)
+            platform: ubuntu-22.04
+            args: ''
+            rust_targets: ''
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux dependencies (WebKitGTK, etc.)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libgtk-3-dev libssl-dev libxdo-dev xdg-utils file libdbus-1-dev
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          key: ${{ matrix.rust_targets }}
+
+      - name: "📦 Install dependencies (pnpm)"
+        run: pnpm install --frozen-lockfile
+
+      - name: "🔨 Build the app (frontend + Rust + installers) and upload to the release"
+        id: tauri
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Looma account (PUBLIC values; set them in Settings → Secrets and variables → Actions → Variables)
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        with:
+          tagName: ${{ needs.prepare.outputs.tag }}
+          releaseName: ${{ needs.prepare.outputs.name }}
+          releaseDraft: false
+          prerelease: ${{ needs.prepare.outputs.prerelease == 'true' }}
+          args: ${{ matrix.args }}
+
+      - name: "📋 Build summary"
+        if: always()
+        shell: bash
+        env:
+          ARTIFACTS: ${{ steps.tauri.outputs.artifactPaths }}
+        run: |
+          {
+            echo "### ${{ matrix.label }}"
+            echo "Version ${{ needs.prepare.outputs.version }} · tag `${{ needs.prepare.outputs.tag }}`"
+            echo
+            echo "Installers generated:"
+            node scripts/list-artifacts.mjs "$ARTIFACTS"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # PORTABLE edition: no installer. A portable.txt next to the program keeps the WebView profile in LoomaData and Looma One
+  # does NOT register looma:// by itself (Settings → Links offers it, only if the person asks).
+  portable:
+    name: "4 · Portable edition · ${{ matrix.label }}"
+    needs: [prepare, tests, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows (x64, .zip with .exe)
+            platform: windows-latest
+            kind: windows
+          - label: Linux (x64, AppImage)
+            platform: ubuntu-22.04
+            kind: linux
+          - label: macOS (Apple Silicon, .app in .zip)
+            platform: macos-latest
+            kind: macos
+    runs-on: ${{ matrix.platform }}
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux dependencies (WebKitGTK, etc.)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libgtk-3-dev libssl-dev libxdo-dev xdg-utils file libdbus-1-dev
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.kind == 'macos' && 'aarch64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          key: portable-${{ matrix.kind }}
+
+      - name: "📦 Install dependencies (pnpm)"
+        run: pnpm install --frozen-lockfile
+
+      - name: "🔨 Build the portable edition"
+        run: |
+          case "${{ matrix.kind }}" in
+            windows) pnpm tauri build --no-bundle ;;
+            linux)   pnpm tauri build --bundles appimage ;;
+            macos)   pnpm tauri build --bundles app --target aarch64-apple-darwin ;;
+          esac
+
+      - name: "📦 Package"
+        id: pack
+        run: |
+          mkdir -p dist-portable
+          VERSION="${{ needs.prepare.outputs.version }}"
+          cat > dist-portable/README.txt <<'TXT'
+          Looma One · portable edition
+          -----------------------------
+          Run the application directly: nothing is installed and you can carry it on a USB drive.
+          The browser profile (account session) is stored in the LoomaData folder next to the program.
+          Shared suite data (models, recents, queue) still lives in the LoomaSuite folder of your user
+          profile, because the Looma apps read it from there. Open Settings → Links to register looma://
+          (optional; it points to this exact location). This edition does not update itself.
+          Windows: requires Microsoft Edge WebView2 (already included with Windows 11 and up-to-date Windows 10).
+          TXT
+          case "${{ matrix.kind }}" in
+            windows)
+              OUT="Looma-One-portable-${VERSION}-windows-x64.zip"
+              mkdir -p stage/Looma-One-portable
+              cp src-tauri/target/release/looma-one.exe "stage/Looma-One-portable/Looma One.exe"
+              echo "Portable mode: this file makes Looma One store its data next to the program." > stage/Looma-One-portable/portable.txt
+              cp dist-portable/README.txt stage/Looma-One-portable/
+              (cd stage && 7z a -tzip "../dist-portable/$OUT" Looma-One-portable >/dev/null)
+              ;;
+            linux)
+              OUT="Looma-One-portable-${VERSION}-linux-x86_64.AppImage"
+              cp src-tauri/target/release/bundle/appimage/*.AppImage "dist-portable/$OUT"
+              ;;
+            macos)
+              OUT="Looma-One-portable-${VERSION}-macos-aarch64.zip"
+              (cd src-tauri/target/aarch64-apple-darwin/release/bundle/macos && ditto -c -k --keepParent "Looma One.app" "$GITHUB_WORKSPACE/dist-portable/$OUT")
+              ;;
+          esac
+          echo "file=dist-portable/$OUT" >> "$GITHUB_OUTPUT"
+          echo "name=$OUT" >> "$GITHUB_OUTPUT"
+          ls -la dist-portable
+
+      - name: "⬆️ Upload to the release"
+        run: gh release upload "${{ needs.prepare.outputs.tag }}" "${{ steps.pack.outputs.file }}" --clobber --repo "${{ github.repository }}"
+
+      - name: "📋 Summary"
+        if: always()
+        run: |
+          {
+            echo "### Portable · ${{ matrix.label }}"
+            echo "File: \`${{ steps.pack.outputs.name }}\` (no installer; browser profile next to the program)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Writes the release notes (what's new, fixes, contributors, downloads) from the Conventional Commits
+  # since the previous stable release. One job does it, after every file is uploaded, so the three
+  # parallel builds never overwrite each other's text. See scripts/release-notes.mjs.
+  notes:
+    name: "5 · Write the release notes"
+    needs: [prepare, build, portable]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate and publish the notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          RELEASE_NAME: ${{ needs.prepare.outputs.name }}
+          STABLE: ${{ needs.prepare.outputs.stable }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          node scripts/release-notes.mjs > release-notes.md
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+          gh release edit "$TAG" --repo "$REPO" --title "$RELEASE_NAME" --notes-file release-notes.md
+
+  # Notifies the website (Boxode/LoomaOne) so it updates its download buttons, sizes, hashes and
+  # version. Only for stable releases and once ALL the files are uploaded.
+  # Requires the SITE_DISPATCH_TOKEN secret (fine-grained token with Contents: read/write on LoomaOne).
+  notify-site:
+    name: "6 · Notify the website of the new version"
+    needs: [prepare, build, portable]
+    if: ${{ needs.prepare.outputs.stable == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send app-release notification
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Missing the SITE_DISPATCH_TOKEN secret (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+          gh api repos/Boxode/LoomaOne/dispatches --method POST \
+            -f event_type=app-release \
+            -f 'client_payload[app]=looma-one' \
+            -f "client_payload[version]=$VERSION" \
+            -f "client_payload[tag]=$TAG" \
+            -f "client_payload[repo]=$GITHUB_REPOSITORY"
+
+  # Keeps only the 10 most recent pre-releases so the Releases tab does not fill up.
+  cleanup:
+    name: "7 · Clean up old builds"
+    needs: [build, portable]
+    if: ${{ needs.prepare.outputs.stable != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete old build-* pre-releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release list --limit 200 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("build-"))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
+          while read -r tag; do
+            [ -n "$tag" ] && gh release delete "$tag" --cleanup-tag --yes
+          done

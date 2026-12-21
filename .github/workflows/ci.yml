@@ -1,0 +1,171 @@
+name: Tests and security
+
+# Every test group is its own step (or job) with a descriptive name, so the Actions tab shows
+# exactly what is being checked; each job also leaves a table with ALL the tests in "Summary".
+# release.yml calls this workflow with `workflow_call`: if it fails, nothing is built or published.
+on:
+  pull_request:
+  push:
+    branches-ignore: [main, master]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  types:
+    name: "1 · Type check (TypeScript)"
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: tsc --noEmit
+        run: pnpm run typecheck
+
+  frontend:
+    name: "2 · Frontend tests (Vitest)"
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: "🔎 Security · static audit (CSP, capabilities, secrets, versions, workflows)"
+        if: always()
+        run: pnpm exec vitest run tests/project.integrity.test.ts --reporter=verbose
+      - name: "🔗 Deep links · looma:// parsing and suite app list"
+        if: always()
+        run: pnpm exec vitest run tests/deeplink.test.ts --reporter=verbose
+      - name: "📦 Catalog · parsing, versions, installer choice and app state"
+        if: always()
+        run: pnpm exec vitest run tests/catalog.test.ts tests/suite.store.test.ts --reporter=verbose
+      - name: "⬇️ Install · progress events, install store, rollback"
+        if: always()
+        run: pnpm exec vitest run tests/install.test.ts --reporter=verbose
+      - name: "🔗 Requests · looma://install banner states and launch errors"
+        if: always()
+        run: pnpm exec vitest run tests/requests.test.ts --reporter=verbose
+      - name: "👤 Account · sign-in, two-step verification, shared identity and session state"
+        if: always()
+        run: pnpm exec vitest run tests/account.test.ts --reporter=verbose
+      - name: "🧠 Local AI · service, providers, MCP, files and settings"
+        if: always()
+        run: pnpm exec vitest run tests/localAi.test.ts tests/providers.test.ts tests/mcp.test.ts tests/files.test.ts tests/settings.test.ts --reporter=verbose
+      - name: "📊 Summary of all tests"
+        if: always()
+        run: |
+          pnpm exec vitest run --reporter=json --outputFile=vitest-report.json || true
+          node scripts/summarize-tests.mjs vitest vitest-report.json "Frontend (Vitest)"
+      - name: Frontend build (vite build)
+        run: pnpm exec vite build
+
+  rust:
+    name: "3 · Rust tests (${{ matrix.os }})"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    defaults:
+      run:
+        shell: bash
+        working-directory: src-tauri
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux dependencies (WebKitGTK, etc.)
+        if: runner.os == 'Linux'
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            libgtk-3-dev libssl-dev libxdo-dev libdbus-1-dev xdg-utils file
+      # Node is required by the scripts that summarize the results.
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: clippy }
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: './src-tauri -> target' }
+      - name: Build the tests
+        run: cargo test --lib --no-run
+      - name: "🔗 Deep links · only allowed looma:// links"
+        if: always()
+        run: set -o pipefail; cargo test --lib commands::deep_link -- --test-threads=1 2>&1 | tee rust-deeplink.txt
+      - name: "📦 Catalog · offline cache and installed-app detection"
+        if: always()
+        run: set -o pipefail; cargo test --lib -- commands::catalog commands::installed --test-threads=1 2>&1 | tee rust-catalog.txt
+      - name: "⬇️ Install · sha256, allowed hosts, catalog tampering, rollback"
+        if: always()
+        run: set -o pipefail; cargo test --lib -- commands::download commands::install commands::runner commands::web --test-threads=1 2>&1 | tee rust-install.txt
+      - name: "🚀 Launch · locating the installed app"
+        if: always()
+        run: set -o pipefail; cargo test --lib -- commands::launch --test-threads=1 2>&1 | tee rust-launch.txt
+      - name: "👤 Account · allowed external URLs, OAuth return on a local port and shared identity"
+        if: always()
+        run: set -o pipefail; cargo test --lib -- commands::account commands::shared_account --test-threads=1 2>&1 | tee rust-account.txt
+      - name: "🧠 Local AI · verified downloads, catalog and gateway"
+        if: always()
+        run: set -o pipefail; cargo test --lib -- commands::local_ai commands::local_models commands::paths commands::gateway commands::cloud commands::vault commands::mcp_registry commands::files commands::queue commands::settings --test-threads=1 2>&1 | tee rust-local-ai.txt
+      - name: "🌙 Background mode · close action, tray and idle exit"
+        if: always()
+        run: set -o pipefail; cargo test --lib -- commands::background --test-threads=1 2>&1 | tee rust-background.txt
+      - name: "📊 Summary of all tests"
+        if: always()
+        run: |
+          cargo test --lib -- --test-threads=1 2>&1 | tee rust-all.txt || true
+          node ../scripts/summarize-tests.mjs cargo rust-all.txt "Rust (${{ matrix.os }})"
+      - name: "🔍 Clippy · correctness errors"
+        if: runner.os == 'Linux'
+        run: cargo clippy --lib -- -D clippy::correctness
+
+  audit:
+    name: "4 · Dependency audit"
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: "📦 npm vulnerabilities (production)"
+        run: pnpm audit --prod --audit-level=high
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-audit }
+      - name: "🦀 Rust vulnerabilities (RustSec)"
+        working-directory: src-tauri
+        run: cargo audit
+
+  result:
+    name: "✅ Test result"
+    if: always()
+    needs: [types, frontend, rust, audit]
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Summary
+        run: |
+          {
+            echo "## Quality gate result"
+            echo
+            echo "| Check | Status |"
+            echo "|---|---|"
+            echo "| Types (TypeScript) | ${{ needs.types.result }} |"
+            echo "| Frontend (Vitest + build) | ${{ needs.frontend.result }} |"
+            echo "| Rust (Linux and Windows) | ${{ needs.rust.result }} |"
+            echo "| Dependency audit | ${{ needs.audit.result }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ needs.types.result }}${{ needs.frontend.result }}${{ needs.rust.result }}${{ needs.audit.result }}" != "successsuccesssuccesssuccess" ]; then
+            echo "::error::A test failed: the application will not be built or published."; exit 1
+          fi
