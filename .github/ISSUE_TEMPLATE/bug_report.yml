@@ -1,0 +1,73 @@
+name: Bug report
+description: Something in Looma One does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. **Do not report security vulnerabilities here**: use
+        [private reporting](https://github.com/Boxode/looma-one/security/advisories/new) instead.
+        Please remove personal data, API keys and tokens from anything you paste.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Looma One
+        2. Go to ...
+        3. Click ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Looma One version
+      description: Shown in Settings (Ajustes), Diagnostics (Diagnóstico).
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows 11, Windows 10, macOS, Linux, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options: [Installed, Portable]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Install and updates
+        - looma:// links
+        - Account
+        - Local AI, providers or MCP
+        - Gateway and connected apps
+        - Files and offline queue
+        - Settings
+        - Background mode and tray
+        - Interface
+        - Other
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Were you online?
+      options: ["Yes", "No (offline)", "Not sure"]
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, logs or anything else

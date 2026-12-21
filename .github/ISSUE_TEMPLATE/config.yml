@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Boxode/looma-one/security/advisories/new
+    about: Please report vulnerabilities privately. Do not open a public issue.
+  - name: Questions and other topics
+    url: https://getlooma.one/contact
+    about: For anything that is not a bug or a feature request.
