@@ -96,7 +96,7 @@ export function AccountView() {
             </div>
           </div>
           <p className="mx-auto mt-5 max-w-[460px] text-center text-[11px] leading-relaxed text-looma-muted">
-            Cada app de la suite guarda su propia sesión: por seguridad no se comparten claves entre programas.
+            Inicias sesión una sola vez: las apps de la suite muestran tu nombre y tu foto. Por seguridad solo se comparte tu identidad, nunca tu sesión ni tus claves.
           </p>
         </div>
       </div>
