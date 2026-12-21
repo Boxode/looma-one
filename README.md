@@ -388,7 +388,7 @@ portable editions, with GitHub Actions:
   agree on the version, the workflow stops before building.
 - **Every other push to `main`** publishes a `build-N` pre-release (the latest 10 are kept). The website is not notified.
 - **Pushing a `v*` tag by hand** still works. The tag must be exactly `v` plus the version in `tauri.conf.json`.
-- When a stable release finishes, the `notify-site` job notifies the website ([`Boxode/LoomaOne`](https://github.com/Boxode/LoomaOne)),
+- When a stable release finishes, the `notify-site` job notifies the website ([`Boxode/looma-website`](https://github.com/Boxode/looma-website)),
   which updates its download buttons, sizes, hashes and version on its own. It requires the `SITE_DISPATCH_TOKEN` secret.
 - It can also be launched manually from *Actions → Build and release → Run workflow*.
 

@@ -8,7 +8,7 @@
 3. **Compilar** Windows (.exe NSIS + .msi), macOS (.dmg universal) y Linux (.AppImage/.deb/.rpm) y subirlos al lanzamiento.
 4. **Portable**: Windows (`Looma-One-portable-<v>-windows-x64.zip` con `Looma One.exe` + `portable.txt`), Linux (AppImage) y macOS (`.zip` con la `.app`, Apple Silicon).
 5. **Notas** del lanzamiento a partir de los commits convencionales (`scripts/release-notes.mjs`).
-6. **Avisar al sitio** (solo estables): `repository_dispatch` `app-release` con `app=looma-one` a `Boxode/LoomaOne`, que reescribe su catálogo leyendo los archivos reales del lanzamiento (tamaño y sha256). Ver `RELEASE-AUTOMATION.md` en el repositorio del sitio.
+6. **Avisar al sitio** (solo estables): `repository_dispatch` `app-release` con `app=looma-one` a `Boxode/looma-website`, que reescribe su catálogo leyendo los archivos reales del lanzamiento (tamaño y sha256). Ver `RELEASE-AUTOMATION.md` en el repositorio del sitio.
 
 Publicar = subir la versión (los tres archivos) a `main`.
 
