@@ -22,7 +22,7 @@ pub fn extensions_for(app_id: &str) -> &'static [&'static str] {
     match app_id {
         "looma-docs" => &["docx", "looma", "txt"],
         "looma-sheets" => &["xlsx", "csv", "looma"],
-        "looma-slides" => &["pptx", "looma"],
+        "looma-slides" => &["pptx", "ppsx", "potx", "pptm", "ppsm", "potm", "ppt", "pps", "looma"],
         "looma-pdf" => &["pdf"],
         _ => &[],
     }
@@ -199,6 +199,7 @@ mod tests {
         for bad in ["", "relativo/a.docx", "a.docx", "-flag.docx", "..\\a.docx", "x\u{7}y.docx"] {
             assert!(!path_ok("looma-docs", bad), "{bad:?}");
         }
+        assert!(path_ok("looma-slides", &std::env::temp_dir().join("a.ppsx").to_string_lossy()));
         let escape = std::env::temp_dir().join("..").join("a.docx");
         assert!(!path_ok("looma-docs", &escape.to_string_lossy()));
         assert!(!path_ok("looma-docs", &std::env::temp_dir().join("a.exe").to_string_lossy()));

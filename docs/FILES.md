@@ -10,7 +10,7 @@ Cada app escribe SOLO su archivo `LoomaSuite/recent/<app-id>.json` (un único es
 { "version": 1, "items": [{ "path": "C:\\Users\\…\\Informe.docx", "title": "Informe", "updatedMs": 1700000000000 }] }
 ```
 
-Looma One lo trata como dato no confiable: máx. 256 kB y 50 entradas por app (100 en total); solo rutas **absolutas**, sin `..`, sin caracteres de control y con una extensión propia de esa app (Docs: `.docx .looma .txt` · Sheets: `.xlsx .csv .looma` · Slides: `.pptx .looma` · PDF: `.pdf`). Marca como «no está en su ubicación» lo que ya no existe.
+Looma One lo trata como dato no confiable: máx. 256 kB y 50 entradas por app (100 en total); solo rutas **absolutas**, sin `..`, sin caracteres de control y con una extensión propia de esa app (Docs: `.docx .looma .txt` · Sheets: `.xlsx .csv .looma` · Slides: `.pptx .ppsx .potx .pptm .ppsm .potm .ppt .pps .looma` · PDF: `.pdf`). Marca como «no está en su ubicación» lo que ya no existe.
 
 **Abrir** lanza la app dueña pasándole la ruta como primer argumento; **Mostrar** abre el explorador en el archivo. En ambos casos Looma One solo actúa sobre una ruta que esté en la lista que acaba de leer (lo que manda la interfaz únicamente identifica la entrada).
 
