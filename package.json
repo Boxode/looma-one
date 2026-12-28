@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
     "@fontsource/instrument-serif": "^5.3.1",
     "@supabase/supabase-js": "2.120.1",
     "@tauri-apps/api": "2.13.0",
