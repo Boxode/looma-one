@@ -18,7 +18,7 @@
     "test:all": "pnpm run typecheck && pnpm run test && pnpm run test:rust"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist": "^6.0.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@supabase/supabase-js": "2.120.1",
