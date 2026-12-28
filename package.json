@@ -27,7 +27,7 @@
     "clsx": "2.1.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zustand": "5.1.0"
+    "zustand": "5.1.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",
